@@ -122,9 +122,9 @@ def parse_crit(text):
             continue
         if line.endswith(")") and "(" not in line:
             continue  # 괄호 이어지는 줄 ("80 이상)", "치확 38)")
-        m = re.match(r"^(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)", line)
+        m = re.match(r"^(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?|-)", line)  # "128 / -": 치피 기준 없음
         if m:
-            res.append({"CR": float(m.group(1)), "CD": float(m.group(2)), "raw": line})
+            res.append({"CR": float(m.group(1)), "CD": None if m.group(2) == "-" else float(m.group(2)), "raw": line})
             continue
         m = re.search(r"(\d+(?:\.\d+)?)", line)
         if m and ("치확" in text or "기준" in line):

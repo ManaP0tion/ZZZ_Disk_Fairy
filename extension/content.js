@@ -532,7 +532,7 @@
   // 리포트 모드 오른쪽 열: 위키 일러스트·소개 대사(data/agent-wiki.js) + 전적 페이지의 캐릭터 스탯 전체 (최종값, 아래에 기본 + 추가)
   // 위키 키는 풀네임이다. 미보유 에이전트는 시트 이름(짧은 이름)뿐이라, 풀네임의 한 단어("제인 도"의 "제인")나 별칭으로 찾는다
   const nk = (s) => String(s || "").replace(/[\s·.「」]/g, "");
-  const WIKI_ALIAS = { S빌리: "스타라이트빌리", 루시: "루시아나드몬테피오", 네코마타: "네코미야마나", 리나: "알렉산드리나세바스티안" };
+  const WIKI_ALIAS = { S빌리: "스타라이트빌리", 루시: "루시아나드몬테피오", 네코마타: "네코미야마나", 리나: "알렉산드리나세바스티안", 선브링어: "태양을가져온자" };
   function wikiOf(a) {
     const W = window.ZZZ_AGENT_WIKI || {}, keys = Object.keys(W), short = nk(a.name_mi18n);
     const k = keys.find((n) => nk(n) === nk(a.full_name_mi18n)) || keys.find((n) => nk(n) === (WIKI_ALIAS[short] || short)) ||

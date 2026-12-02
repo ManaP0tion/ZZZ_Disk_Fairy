@@ -51,7 +51,7 @@
   // 이름 정규화: 공백·가운뎃점·마침표·낫표 제거 ("0호·엔비" = "0호 엔비", "「시드」" = "시드")
   const normName = (s) => String(s || "").replace(/[\s·・.,「」『』\[\]()]/g, "");
   // 게임 내 이름과 시트 표기가 다른 캐릭터 (정규화된 API 이름 → 정규화된 시트 이름)
-  const NAME_ALIAS = { "스타라이트빌리": "S빌리", "빌리스타라이트": "S빌리" };
+  const NAME_ALIAS = { "스타라이트빌리": "S빌리", "빌리스타라이트": "S빌리", "태양을가져온자": "선브링어" };
 
   function findAgent(tier, avatar) {
     if (!tier) return null;
