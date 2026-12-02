@@ -4100,24 +4100,18 @@ window.ZZZ_BENCHMARK = {
       },
       {
        "stat": "DEF",
-       "min": 2000,
+       "min": 1950,
        "max": null,
-       "raw": "방어력 2000",
+       "raw": "방어력 1950",
        "cond": {
         "type": "note",
         "text": "패스 엔진"
        }
       }
      ],
-     "targetsRaw": "방어력 2500 (전용 엔진) 방어력 2000 (패스 엔진)",
-     "crit": [
-      {
-       "CR": 128.0,
-       "CD": null,
-       "raw": "128 / -"
-      }
-     ],
-     "critRaw": "128 / -",
+     "targetsRaw": "방어력 2500 (전용 엔진) 방어력 1950 (패스 엔진)",
+     "crit": [],
+     "critRaw": "128(전엔)",
      "note": "만 치확은 129%지만,\n이잘키 표준 세팅 기준으로는 \n딱따 2세트를 사용해야지 달성 가능\n이상 넘어가면 무옵션"
     },
     {
@@ -5988,6 +5982,7 @@ window.ZZZ_BENCHMARK = {
        "체력"
       ],
       "6": [
+       "충격력",
        "체력"
       ]
      },
@@ -6009,7 +6004,7 @@ window.ZZZ_BENCHMARK = {
      "targetsRaw": "체력 26000",
      "crit": [],
      "critRaw": "",
-     "note": "6번 에충 x 버프 지속 시간 긺\n충격력 줘도 효율 낮음"
+     "note": "6번 에충 x 버프 지속 시간 긺\n충격력은 효율이 높진 않으나\n 고점용으로 고려됨"
     },
     {
      "name": "피로이스",
@@ -8106,9 +8101,15 @@ window.ZZZ_BENCHMARK = {
        "min": 2900,
        "max": null,
        "raw": "방 2900+"
+      },
+      {
+       "stat": "DEF",
+       "min": 2750,
+       "max": null,
+       "raw": "방 2750+"
       }
      ],
-     "targetsRaw": "방 2900+",
+     "targetsRaw": "장미 2셋 방 2900+ 복어 or 불지옥 방 2750+",
      "crit": [
       {
        "CR": 128.0,
