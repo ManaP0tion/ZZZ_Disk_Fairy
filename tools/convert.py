@@ -127,7 +127,7 @@ def parse_crit(text):
             res.append({"CR": float(m.group(1)), "CD": None if m.group(2) == "-" else float(m.group(2)), "raw": line})
             continue
         m = re.search(r"(\d+(?:\.\d+)?)", line)
-        if m and ("치확" in text or "기준" in line):
+        if m and ("치확" in text or "기준" in line or m.start() == 0):  # "128(전엔)"
             res.append({"CR": float(m.group(1)), "CD": None, "raw": line})
     return res
 
