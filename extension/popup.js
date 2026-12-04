@@ -26,3 +26,14 @@ try {
     localStorage.setItem("seenNotes", ver);
   }
 } catch (e) {}
+// 업데이트 확인: 웹 스토어에 새 버전이 있으면 받아서 바로 적용한다 (확장 관리 페이지의 업데이트 버튼과 같은 효과)
+const upd = document.getElementById("update");
+upd.onclick = async () => {
+  upd.textContent = "확인 중…";
+  try {
+    chrome.runtime.onUpdateAvailable.addListener(() => chrome.runtime.reload()); // 다운로드가 끝나면 적용
+    const { status, version } = await chrome.runtime.requestUpdateCheck();
+    upd.textContent = status === "update_available" ? `v${version} 받는 중…`
+      : status === "throttled" ? "잠시 후 다시 시도해 주세요" : "최신 버전입니다";
+  } catch (e) { upd.textContent = "확인하지 못했습니다"; }
+};

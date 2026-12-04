@@ -16,6 +16,7 @@
     display: flex; align-items: center; justify-content: center; gap: 8px; }
   button img { width: 30px; height: 30px; border-radius: 7px; margin: -6px 0; }
   button.sub { margin-top: 16px; background: transparent; color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+  button.link { width: auto; margin: 12px auto 0; padding: 2px 4px; background: none; color: var(--ink-60); font-size: 12px; font-weight: 400; text-decoration: underline; }
   button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   button:active { transform: scale(0.97); }
   #notes { margin-top: 16px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--ink-60) 30%, transparent); }
@@ -26,10 +27,12 @@
 <p>마스터, HoYoLAB 전적 페이지에서 에이전트를 선택해 주세요. 디스크 분석은 페어리가 맡겠습니다</p>
 <button id="report"><img src="icons/zzz.png" alt="">전체 에이전트 분석</button>
 <button id="go" class="sub">전적 페이지에서 분석하기</button>
+<button id="update" class="link">업데이트 확인</button>
 <!-- 패치노트: 버전이 바뀐 뒤 처음 연 팝업에서만 보인다 (popup.js). 릴리스마다 data-ver와 내용을 갱신할 것 -->
 <section id="notes" data-ver="1.2.12" hidden>
   <h2>v1.2.12 패치노트</h2>
   <ul>
+    <li>팝업에 업데이트 확인 버튼을 추가했습니다. 새 버전이 있으면 바로 받아서 적용합니다.</li>
     <li>세팅 시트 갱신: 신규 디스크 세트 "붉은 날개의 야상곡"을 록시, 노르마, 귤복복, 콜레다, 리카온, 트리거 권장 세팅에 반영했습니다.</li>
   </ul>
 </section>
