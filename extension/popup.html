@@ -2,9 +2,9 @@
 <html lang="ko">
 <meta charset="utf-8">
 <style>
-  :root { --primary: #ff6a00; --ink: #1d1d1f; --ink-60: #6e6e73; --surface: #f5f5f7; color-scheme: light dark; }
-  @media (prefers-color-scheme: dark) { :root { --primary: #ff7a1a; --ink: #f5f5f7; --ink-60: #a1a1a6; --surface: #1d1d1f; } }
-  body { margin: 0; width: 260px; padding: 20px; background: var(--surface); color: var(--ink);
+  :root { --primary: #ff6a00; --ink: #1d1d1f; --ink-60: #6e6e73; --surface: #f5f5f7; --blue: #0066cc; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --primary: #ff7a1a; --ink: #f5f5f7; --ink-60: #a1a1a6; --surface: #1d1d1f; --blue: #2997ff; } }
+  body { margin: 0; width: 340px; padding: 20px; background: var(--surface); color: var(--ink);
     font: 400 13px/1.45 "Pretendard Variable", Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif; word-break: keep-all; }
   .top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
   #ver { font-size: 12px; font-weight: 400; color: var(--ink-60); }
@@ -16,21 +16,25 @@
     display: flex; align-items: center; justify-content: center; gap: 8px; }
   button img { width: 30px; height: 30px; border-radius: 7px; margin: -6px 0; }
   button.sub { margin-top: 16px; background: transparent; color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+  /* 업데이트 확인: DESIGN.md button-primary (Action Blue pill) */
+  #update { width: auto; margin-left: auto; padding: 4px 12px; border-radius: 9999px; background: var(--blue); font-size: 12px; font-weight: 400; white-space: nowrap; }
   button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  #update:focus-visible { outline-color: var(--blue); }
   button:active { transform: scale(0.97); }
   #notes { margin-top: 16px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--ink-60) 30%, transparent); }
   #notes h2 { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
   #notes ul { margin: 0; padding-left: 18px; color: var(--ink-60); }
 </style>
-<div class="top"><img src="icons/icon48.png" alt=""><h1>ZZZ 디스크 페어리 <span id="ver"></span></h1></div>
+<div class="top"><img src="icons/icon48.png" alt=""><h1>ZZZ 디스크 페어리 <span id="ver"></span></h1><button id="update">업데이트 확인</button></div>
 <p>마스터, HoYoLAB 전적 페이지에서 에이전트를 선택해 주세요. 디스크 분석은 페어리가 맡겠습니다</p>
 <button id="report"><img src="icons/zzz.png" alt="">전체 에이전트 분석</button>
 <button id="go" class="sub">전적 페이지에서 분석하기</button>
 <!-- 패치노트: 버전이 바뀐 뒤 처음 연 팝업에서만 보인다 (popup.js). 릴리스마다 data-ver와 내용을 갱신할 것 -->
-<section id="notes" data-ver="1.2.11" hidden>
-  <h2>v1.2.11 패치노트</h2>
+<section id="notes" data-ver="1.2.12" hidden>
+  <h2>v1.2.12 패치노트</h2>
   <ul>
-    <li>세팅 시트 갱신: 선브링어(태양을 가져온 자), 로빈 권장 세팅을 최신 시트에 맞췄습니다.</li>
+    <li>팝업에 업데이트 확인 버튼을 추가했습니다. 새 버전이 있으면 바로 받아서 적용합니다.</li>
+    <li>세팅 시트 갱신: 신규 디스크 세트 "붉은 날개의 야상곡"을 록시, 노르마, 귤복복, 콜레다, 리카온, 트리거 권장 세팅에 반영했습니다.</li>
   </ul>
 </section>
 <script src="popup.js"></script>

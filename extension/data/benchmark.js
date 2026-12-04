@@ -2782,9 +2782,8 @@ window.ZZZ_BENCHMARK = {
      ],
      "wengineNote": "",
      "set4": [
-      "고요 속의 별",
-      "산림의 왕",
-      "스윙 재즈"
+      "붉은 날개의 야상곡",
+      "산림의 왕"
      ],
      "set2": [
       "스윙 재즈",
@@ -4209,7 +4208,7 @@ window.ZZZ_BENCHMARK = {
      "wengineNote": "",
      "set4": [
       "산림의 왕",
-      "고요 속의 별"
+      "붉은 날개의 야상곡"
      ],
      "set2": [
       "스윙 재즈",
@@ -4279,7 +4278,8 @@ window.ZZZ_BENCHMARK = {
      ],
      "wengineNote": "",
      "set4": [
-      "산림의 왕"
+      "산림의 왕",
+      "붉은 날개의 야상곡"
      ],
      "set2": [
       "호르몬",
@@ -4861,7 +4861,7 @@ window.ZZZ_BENCHMARK = {
      "wengineNote": "",
      "set4": [
       "산림의 왕",
-      "고요 속의 별"
+      "붉은 날개의 야상곡"
      ],
      "set2": [
       "쇼크스타 디스코",
@@ -5844,7 +5844,8 @@ window.ZZZ_BENCHMARK = {
      "wengineNote": "",
      "set4": [
       "산림의 왕",
-      "고요 속의 별"
+      "고요 속의 별",
+      "붉은 날개의 야상곡"
      ],
      "set2": [
       "스윙 재즈",
@@ -7039,7 +7040,8 @@ window.ZZZ_BENCHMARK = {
      "wengineNote": "",
      "set4": [
       "산림의 왕",
-      "고요 속의 별"
+      "고요 속의 별",
+      "붉은 날개의 야상곡"
      ],
      "set2": [
       "쇼크스타 디스코",
