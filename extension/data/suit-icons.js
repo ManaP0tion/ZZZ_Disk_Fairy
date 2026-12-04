@@ -1,6 +1,7 @@
 // HoYoWiki 디스크 세트별 원형 디스크 이미지 (위치 모듈의 drivedisc icon_url)
 // 갱신: 위키 디스크 목록(menu_id 12) → entry_page 의 drivedisc 컴포넌트
 window.ZZZ_SUIT_ICONS = {
+ "붉은 날개의 야상곡": "https://act-webstatic.hoyoverse.com/event-static-hoyowiki-admin/2026/12/03/eb4b9e74e96e785716fc88176cc64c0c_8092574935474519210.png",
  "가시 돋친 장미": "https://act-webstatic.hoyoverse.com/event-static-hoyowiki-admin/2026/07/30/afa4325e427fda48fa2aed362533a218_8336722251150676022.png",
  "깃털에 얽힌 맹세": "https://act-webstatic.hoyoverse.com/event-static-hoyowiki-admin/2026/07/28/6b380cea98c57e152d429a4e58a21234_3440917401025356683.png",
  "새벽녘 여행기": "https://act-upload.hoyoverse.com/event-ugc-hoyowiki/2026/07/22/349908285/2711fd65c186647f2b6c5dc8a3031e2d_4913999300850358516.png",

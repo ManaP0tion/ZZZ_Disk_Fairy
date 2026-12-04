@@ -5844,7 +5844,7 @@ window.ZZZ_BENCHMARK = {
      "wengineNote": "",
      "set4": [
       "산림의 왕",
-      "고요의 별",
+      "고요 속의 별",
       "붉은 날개의 야상곡"
      ],
      "set2": [
