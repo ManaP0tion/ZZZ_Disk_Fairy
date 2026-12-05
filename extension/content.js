@@ -130,6 +130,11 @@
   .kv .ba { display: grid; justify-items: end; font: 600 11px/1.25 var(--text); color: var(--ink-60); font-variant-numeric: tabular-nums; }
   .kv .ba .plus { color: var(--good); }
   .kv .v { min-width: 56px; text-align: right; font: 600 17px/1.24 var(--text); letter-spacing: -0.374px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  /* 추천 파티: 한 줄에 3명, 작은 초상화 아래에 이름 */
+  .row.party { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-top: 8px; padding-bottom: 8px; }
+  .pm { display: grid; justify-items: center; gap: 2px; min-width: 0; font: 400 12px/1.33 var(--text); letter-spacing: -0.12px; color: var(--ink-80); }
+  .pm img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: var(--valid-bg); }
+  .pm span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .quote { margin: 0; font: 400 14px/1.6 var(--text); letter-spacing: -0.224px; color: var(--ink-80); }
   .quote + .quote { margin-top: 6px; }
   .quote.by { text-align: right; font-size: 12px; letter-spacing: -0.12px; color: var(--ink-48); margin-top: 2px; }
@@ -539,6 +544,15 @@
       keys.find((n) => n.split(" ").some((w) => nk(w) === short));
     return k ? W[k] : {};
   }
+  // 추천 파티(data/party.js): id로 찾고, 미보유 에이전트(시트 이름뿐)는 이름이나 별칭으로 찾는다
+  function partyHtml(a) {
+    const { names = {}, teams = {} } = window.ZZZ_PARTY || {}, short = nk(a.name_mi18n);
+    const id = teams[a.id] ? a.id : Object.keys(names).find((k) => [short, WIKI_ALIAS[short]].some((n) => n === nk(names[k]) || n === nk(names[k]).split("&")[0])); // 오피 → 오피&「도깨비불」
+    if (!id || !teams[id]) return "";
+    const rows = teams[id].map((t) => `<div class="row party">${t.map((m) =>
+      `<span class="pm" title="${esc(names[m] || m)}"><img src="https://act-webstatic.hoyoverse.com/game_record/zzzv2/role_square_avatar/role_square_avatar_${esc(m)}.png" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${esc(names[m] || m)}</span></span>`).join("")}</div>`).join("");
+    return `<section><h3>추천 파티</h3><div class="card">${rows}</div><p class="fine" style="margin-top:8px">출처 · HoYoLAB</p></section>`;
+  }
   // 스탯 아이콘: 전적 페이지 번들의 ZzzGamePanel* (property_id 기준, 속성 피해 보너스는 이름으로)
   // ponytail: 번들에서 본 id만 넣음, 새 스탯이 나오면 아이콘 없이 이름만 나온다
   const PANEL = { 1: "317ce2a47d66fd3e", 2: "4883b409fd524b6d", 3: "f2a930b4deba8528", 4: "ae8b5440f710fad8", 5: "09bfc76f660dd0d1", 6: "80d52f918714bed4",
@@ -571,6 +585,7 @@
       <div class="in">
         ${/* 소개 섹션: 나중에 쓸 수도 있어서 숨겨 둠
         quote ? `<section><h3>소개</h3><div class="card"><div class="row">${quote}</div></div><p class="fine" style="margin-top:8px">출처 · HoYoWiki</p></section>` : */ ""}
+        ${partyHtml(a)}
         ${stats ? `<section><h3>캐릭터 스탯</h3><div class="card">${stats}</div></section>` : ""}
       </div>
     </aside>`;
