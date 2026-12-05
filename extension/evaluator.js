@@ -126,9 +126,9 @@
 
   const MAIN_GROUP = { 치명: ["CR", "CD"] };
   const stripTag = (s) => String(s).replace(/\[.*?\]/g, "").trim();
-  // 시트 W-엔진 칸에서 "[전엔]" 또는 "[휴고]" 같은 태그가 붙은 엔진 이름 찾기
+  // 시트 W-엔진 칸에서 "[전엔]" 또는 "[휴고]" 같은 태그가 붙은 엔진 이름 찾기. "[패스 효율↓]"은 "패스"로도 찾는다
   const engineByTag = (entry, tag) => {
-    const w = ((entry && entry.wengine) || []).find((x) => x.includes(`[${tag}]`));
+    const w = ((entry && entry.wengine) || []).find((x) => x.includes(`[${tag}]`) || x.includes(`[${tag} `));
     return w ? stripTag(w) : null;
   };
 
@@ -159,7 +159,9 @@
         if (t === "전엔") return wm(engineByTag(c.entry, "전엔"));
         if (t === "비전엔") { const r = wm(engineByTag(c.entry, "전엔")); return r == null ? null : !r; }
         let m = t.match(/^(.+?) 엔진$/);
-        if (m && !/치확|공퍼/.test(m[1])) { const e = engineByTag(c.entry, m[1]); return e ? wm(e) : null; }
+        if (m && !/치확|공퍼/.test(m[1])) { const e = engineByTag(c.entry, m[1] === "전용" ? "전엔" : m[1]); return e ? wm(e) : null; }
+        const tagged = engineByTag(c.entry, t); // "148(패스)"
+        if (tagged) return wm(tagged);
         const parts = t.split("+").map((x) => x.trim());
         const res = parts.map((p) => {
           if (Object.keys(c.setCounts).some((n) => setMatches(p, n) && c.setCounts[n] >= 2)) return true;

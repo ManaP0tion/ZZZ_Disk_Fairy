@@ -293,7 +293,7 @@
   /* 세트 툴팁: 브라우저 title은 지연이 있어 CSS로 바로 띄운다. 행 폭에 맞춰 패널 밖으로 나가지 않게 한다 */
   .setcard { overflow: visible; }
   .setcard .setrow { position: relative; }
-  .setchip[data-tip]:hover::after, .setchip[data-tip]:focus::after { content: attr(data-tip); position: absolute; left: 16px; right: 16px; top: calc(100% - 8px); z-index: 2;
+  .setchip[data-tip]:hover::after { content: attr(data-tip); position: absolute; left: 16px; right: 16px; top: calc(100% - 8px); z-index: 2;
     padding: 8px 10px; border-radius: 8px; background: var(--ink); color: var(--on-ink); font: 400 12px/1.45 var(--text); white-space: pre-line; pointer-events: none; }
   .setchip .ck { font: 600 10px/1.3 var(--text); padding: 1px 6px; border-radius: 9999px; background: var(--ink); color: var(--on-ink); }
   details { display: grid; }
@@ -392,7 +392,7 @@
           : `<span class="ph" aria-hidden="true">${esc(r.name.slice(0, 1))}</span>`;
         const u = window.ZZZEval.setUsers(window.ZZZ_BENCHMARK, res.selected, r.name, res.setRef.name);
         const title = [r.name, u.four.length && `4세트: ${u.four.join(", ")}`, u.two.length && `2세트: ${u.two.join(", ")}`].filter(Boolean).join("\n");
-        return `<span class="setchip${on ? " on" : ""}" tabindex="0" data-tip="${esc(title)}">${img}<span class="sn">${esc(r.name)}</span>${on ? `<span class="ck">장착</span>` : ""}</span>`;
+        return `<span class="setchip${on ? " on" : ""}" data-tip="${esc(title)}">${img}<span class="sn">${esc(r.name)}</span>${on ? `<span class="ck">장착</span>` : ""}</span>`;
       })
       .join("");
   }
