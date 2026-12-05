@@ -54,6 +54,7 @@ HoYoLAB 전적 페이지에서 에이전트를 클릭하면, 화면 오른쪽에
 2. 전적 페이지가 열리고, 리포트 탭이 그 옆에서 에이전트 정보를 불러옵니다. 확장 프로그램을 업데이트하기 전에 열어 둔 전적 페이지는 자동으로 새로고침합니다.
 3. 다 불러오면 리포트 탭으로 자동으로 넘어갑니다.
 4. 왼쪽 목록에서 에이전트를 고르면 패널과 같은 평가 화면이 오른쪽에 표시됩니다. 목록은 게임의 에이전트 목록처럼 한 줄에 4명씩 초상화로 표시하며, 초상화 오른쪽 위의 주황 숫자는 교체할 디스크 수, 이름 아래는 목표 스탯 달성 여부입니다.
+5. 오른쪽 프로필에는 캐릭터 스탯과 함께 추천 파티 5개가 표시됩니다. 추천 파티는 HoYoLAB 육성 가이드에 최근 올라온 플랜 60개에서 많이 쓰인 조합을 좋아요 수로 정렬한 것입니다.
 
 에이전트마다 주소(`report.html#에이전트id`)가 달라서 뒤로 가기로 이전 에이전트에 돌아갈 수 있습니다. HoYoLAB에 로그인되어 있어야 하며, 로그인되어 있지 않으면 20초 뒤에 안내 문구가 표시됩니다.
 
@@ -107,12 +108,14 @@ extension/                 크롬 확장 (이 폴더를 그대로 zip해서 배�
 └── data/                  자동 생성 데이터 (직접 수정하지 않음)
     ├── benchmark.js       시트 기준 데이터 (tools/convert.py로 생성)
     ├── suit-icons.js      디스크 세트 이름 → 이미지 URL (HoYoWiki)
-    └── engine-icons.js    W-엔진 이름 → 이미지 URL (HoYoWiki)
+    ├── engine-icons.js    W-엔진 이름 → 이미지 URL (HoYoWiki)
+    └── party.js           에이전트별 추천 파티 (HoYoLAB 육성 가이드, tools/party.js로 생성)
 images/                    README용 이미지
 ├── fairy-128.png          페어리 아이콘 (128px)
 ├── panel-screenshot.png   전적 페이지에 패널이 열린 화면
 └── store-promo-440x280.png  웹 스토어 홍보 이미지
 tools/convert.py           시트(xlsx) → extension/data/benchmark.js 변환
+tools/party.js             추천 파티 수집 (로그인이 필요해서 HoYoLAB 페이지 콘솔에서 실행)
 test/
 ├── run.js                 테스트 (배포 전에 CI에서 실행)
 ├── names.js               API 이름 ↔ 시트 이름 매칭 확인
