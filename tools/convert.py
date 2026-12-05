@@ -128,7 +128,11 @@ def parse_crit(text):
             continue
         m = re.search(r"(\d+(?:\.\d+)?)", line)
         if m and ("치확" in text or "기준" in line or m.start() == 0):  # "128(전엔)"
-            res.append({"CR": float(m.group(1)), "CD": None, "raw": line})
+            e = {"CR": float(m.group(1)), "CD": None, "raw": line}
+            c = re.match(r"^\d+(?:\.\d+)?\s*(\([^)]+\))$", line)  # "148(패스)": 같은 줄 괄호는 조건
+            if c:
+                e["cond"] = parse_cond(c.group(1))
+            res.append(e)
     return res
 
 
