@@ -8135,9 +8135,9 @@ window.ZZZ_BENCHMARK = {
      "targets": [
       {
        "stat": "DEF",
-       "min": 2850,
+       "min": 2900,
        "max": null,
-       "raw": "방 2850+"
+       "raw": "방 2900+"
       },
       {
        "stat": "DEF",
@@ -8146,7 +8146,7 @@ window.ZZZ_BENCHMARK = {
        "raw": "방 2750+"
       }
      ],
-     "targetsRaw": "장미 2셋 방 2850+ 복어 or 불지옥 방 2750+",
+     "targetsRaw": "장미 2셋 방 2900+ 복어 or 불지옥 방 2750+",
      "crit": [
       {
        "CR": 128.0,
@@ -8155,7 +8155,7 @@ window.ZZZ_BENCHMARK = {
       }
      ],
      "critRaw": "치확 128",
-     "note": "5번 불피증 , 관통 , 방퍼\n불피증 효율이 약간 우세\n방퍼 + 2셋장미 3100+"
+     "note": "5번 불피증 , 관통 , 방퍼\n불피증 효율 >> 관통 , 방퍼\n방퍼 + 2셋장미 3100+"
     },
     {
      "name": "엘렌",
