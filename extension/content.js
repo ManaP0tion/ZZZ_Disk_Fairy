@@ -169,6 +169,12 @@
   .brand { display: flex; align-items: center; gap: 10px; margin: 4px 4px 16px; }
   .brand img { width: 32px; height: 32px; flex: none; border-radius: 8px; }
   .brand b { font: 600 21px/1.19 var(--display); letter-spacing: 0.231px; color: var(--ink); }
+  .sync { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 4px 12px; }
+  .sync .fine:first-child { flex-basis: 100%; }
+  .smsg { flex-basis: 100%; }
+  .smsg:empty { display: none; }
+  .smsg a { color: var(--primary); }
+  .flink:disabled { opacity: 0.45; cursor: default; }
   .fbar { display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; }
   .fbar .fine { flex: 1; }
   .fbtn { border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
@@ -614,6 +620,23 @@
     g.ondblclick = () => { set(400); save(); };
   }
 
+  // 리포트 모드 갱신 상태: 보고 있는 에이전트의 갱신 시각·UID, 진행 상황이나 오류, 새로고침·삭제 버튼 (동작은 아래 REPORT에서 넣는다)
+  const sync = { uid: "", msg: "", busy: false, start: null, clear: null };
+  function syncHtml() {
+    const a = lastAvatar, off = sync.busy ? " disabled" : "";
+    const at = a.fetchedAt && new Date(a.fetchedAt).toLocaleString("ko-KR", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    return `<p class="fine">${at ? `${esc(a.name_mi18n)} 갱신 ${esc(at)} · ` : ""}UID ${esc(sync.uid.split(":").pop())}</p>` +
+      (a.unowned ? "" : `<button class="flink" id="sone"${off}>이 에이전트 새로고침</button>`) +
+      `<button class="flink" id="sall"${off}>전체 새로고침</button><button class="flink" id="sclear"${off} title="이 브라우저에 저장한 모든 계정의 분석 데이터를 삭제합니다">저장 데이터 삭제</button>` +
+      `<p class="fine smsg" role="status">${sync.msg}</p>`;
+  }
+  function bindSync() {
+    const one = shadow.getElementById("sone");
+    if (one) one.onclick = () => sync.start(lastAvatar.id);
+    shadow.getElementById("sall").onclick = () => sync.start(null);
+    shadow.getElementById("sclear").onclick = () => sync.clear();
+  }
+
   // 리포트 모드 왼쪽 목록: 선택한 등급 기준 달성 여부와 교체할 디스크 수
   function navHtml() {
     const all = list();
@@ -630,7 +653,7 @@
         `${a.level ? `<span class="lv">Lv. ${esc(a.level)}</span>` : ""}</span>` +
         `<b>${esc(a.name_mi18n)}</b><span class="gl${t && t.pass === false ? " no" : t && t.pass ? " ok" : ""}">${esc(goal)}</span></a>`;
     }).join("");
-    return `<nav aria-label="에이전트 목록"><div class="brand"><img src="${chrome.runtime.getURL("icons/icon48.png")}" alt=""><b>디스크 페어리</b></div><div class="fbar"><button class="hbtn fbtn" id="filt" aria-expanded="${filtOpen}">필터${on ? `<span class="badge">${on}</span>` : ""}</button>` +
+    return `<nav aria-label="에이전트 목록"><div class="brand"><img src="${chrome.runtime.getURL("icons/icon48.png")}" alt=""><b>디스크 페어리</b></div><div class="sync" id="sync">${syncHtml()}</div><div class="fbar"><button class="hbtn fbtn" id="filt" aria-expanded="${filtOpen}">필터${on ? `<span class="badge">${on}</span>` : ""}</button>` +
       `<span class="fine">${shown.length} / ${all.length}명</span>${on ? `<button class="flink" id="freset">초기화</button>` : ""}</div>` +
       (filtOpen ? `<div class="fpanel">${facetHtml()}</div>` : "") +
       `<div class="ags">${items || `<p class="fine" style="grid-column:1/-1">조건에 맞는 에이전트가 없습니다.</p>`}</div></nav>`;
@@ -691,6 +714,7 @@
       shadow.querySelector("nav").scrollTop = navTop;
       shadow.querySelector(".prof").scrollTop = profTop;
       shadow.querySelectorAll(".sgrip").forEach(sideGrip);
+      bindSync();
       const again = () => render(window.ZZZEval.evaluate(lastAvatar, window.ZZZ_BENCHMARK, tier, pick));
       shadow.getElementById("filt").onclick = () => { filtOpen = !filtOpen; again(); };
       const fall = shadow.getElementById("fall");
@@ -756,11 +780,17 @@
   }
 
   if (REPORT) {
-    // 리포트 탭: 열려 있는 전적 탭에 연결해서 전체 에이전트를 받아 오고, #id로 에이전트별 화면을 나눈다
+    // 리포트 탭: 저장해 둔 결과를 먼저 보여 주고, 전적 탭에 연결해서 없는 에이전트만 받아 온다. #id로 에이전트별 화면을 나눈다
     const status = document.getElementById("status");
-    const say = (html) => { status.innerHTML = html; };
+    // 보여 줄 에이전트가 있으면 목록 위의 갱신 줄에, 없으면 화면 가운데에 알린다
+    const say = (html, busy = false) => {
+      sync.msg = html; sync.busy = busy;
+      if (!roster.length) { status.innerHTML = html; return; }
+      const el = shadow && shadow.getElementById("sync");
+      if (el) { el.innerHTML = syncHtml(); bindSync(); }
+    };
     const RECORD = "https://act.hoyolab.com/app/zzz-game-record/";
-    const retry = `<br><a href="${RECORD}" target="_blank" rel="noopener">전적 페이지</a>에서 로그인을 확인한 뒤 이 탭을 새로고침하세요.`;
+    const retry = ` <a href="${RECORD}" target="_blank" rel="noopener">전적 페이지</a>에서 로그인을 확인한 뒤 이 탭을 새로고침하세요.`;
     const route = () => {
       const a = list().find((x) => String(x.id) === decodeURIComponent(location.hash.slice(1))) || roster[0];
       if (a && a !== lastAvatar) show(a);
@@ -772,52 +802,99 @@
       chrome.tabs.onUpdated.addListener(check);
       if (!fresh) chrome.tabs.get(id).then((t) => { if (t.status === "complete") check(id, t); }); // 새로고침 직후엔 이전 페이지의 complete가 보일 수 있다
     });
+    // 계정(서버:UID)별 마지막 결과. 평가 결과가 아니라 받은 원본을 저장해서, 시트가 바뀌어도 새 기준으로 다시 평가한다.
+    // 저장소를 못 쓰면 저장 없이 동작한다.
+    const store = (mode, run) => new Promise((resolve, reject) => {
+      const open = indexedDB.open("zzzReport", 1);
+      open.onupgradeneeded = () => open.result.createObjectStore("rosters", { keyPath: "uid" });
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const db = open.result, tx = db.transaction("rosters", mode), req = run(tx.objectStore("rosters"));
+        tx.oncomplete = () => { db.close(); resolve(req.result); };
+        tx.onabort = () => { db.close(); reject(tx.error); };
+      };
+    });
+    const apply = (saved) => {
+      const scroll = shadow && shadow.querySelector(".scroll"), top = scroll ? scroll.scrollTop : 0;
+      const id = lastAvatar && lastAvatar.id, kept = pick;
+      roster = saved.all; ghosts = null;
+      sync.uid = saved.uid;
+      roster.forEach(rememberIcons);
+      status.remove();
+      route();
+      if (id === lastAvatar.id) { // 보던 에이전트면 고른 조건과 스크롤 위치를 유지한다
+        if (kept) { pick = kept; render(window.ZZZEval.evaluate(lastAvatar, window.ZZZ_BENCHMARK, tier, pick)); }
+        shadow.querySelector(".scroll").scrollTop = top;
+      }
+    };
+    async function receive(m) {
+      const old = await store("readonly", (s) => s.get(m.uid)).catch(() => null);
+      const at = Date.now(), prev = new Map(((old && old.all) || []).map((a) => [a.id, a]));
+      const fresh = new Map(m.all.map((a) => [a.id, { ...a, fetchedAt: at }]));
+      const saved = { uid: m.uid, at, all: m.ids.map((id) => fresh.get(id) || prev.get(id)).filter(Boolean) };
+      if (!saved.all.length) return say("에이전트 정보를 하나도 받지 못했습니다." + retry);
+      const reused = m.failed.filter((id) => prev.has(id)).length;
+      sync.busy = false;
+      sync.msg = m.failed.length ? `${m.failed.length}명의 정보를 받지 못했습니다.${reused ? ` 그중 ${reused}명은 이전 정보로 표시합니다.` : ""}` : "";
+      apply(saved);
+      await store("readwrite", (s) => s.put(saved)).catch((e) => console.warn("[ZZZ 디스크 페어리] 결과를 저장하지 못했습니다.", e));
+    }
+    sync.clear = () => store("readwrite", (s) => s.clear()).then(() => say("저장된 데이터를 삭제했습니다."), () => say("저장된 데이터를 삭제하지 못했습니다."));
     // 팝업이 넘긴 전적 탭(?tab=)을 쓰고, 없으면 찾는다. 그래도 없으면 뒤에서 열고,
     // content script가 없는 탭(확장 설치·업데이트 전에 연 탭)이면 한 번 새로고침한다
+    // target: 새로 받을 에이전트 id, null이면 전체. 저장된 적 없는 에이전트는 항상 받는다
+    sync.start = async (target) => {
+      if (sync.busy) return;
+      say("전적 페이지에 연결하는 중입니다.", true);
+      try {
+        const have = {};
+        if (target !== null) for (const r of await store("readonly", (s) => s.getAll()).catch(() => []))
+          have[r.uid] = r.all.map((a) => a.id).filter((id) => String(id) !== String(target));
+        const given = Number(new URLSearchParams(location.search).get("tab"));
+        let tab = given ? await chrome.tabs.get(given).catch(() => null) : null;
+        if (!tab) [tab] = await chrome.tabs.query({ url: RECORD + "*" });
+        if (!tab) {
+          say("HoYoLAB 전적 페이지를 여는 중입니다.", true);
+          tab = await chrome.tabs.create({ url: RECORD, active: false });
+        }
+        await loaded(tab.id);
+        connect(tab, have, false);
+      } catch (e) { say("전적 페이지에 연결하지 못했습니다." + retry); }
+    };
     (async () => {
-      const given = Number(new URLSearchParams(location.search).get("tab"));
-      let tab = given ? await chrome.tabs.get(given).catch(() => null) : null;
-      if (!tab) [tab] = await chrome.tabs.query({ url: RECORD + "*" });
-      if (!tab) {
-        say("HoYoLAB 전적 페이지를 여는 중입니다.");
-        tab = await chrome.tabs.create({ url: RECORD, active: false });
-      }
-      await loaded(tab.id);
-      connect(tab, false);
+      const saved = await store("readonly", (s) => s.getAll()).catch(() => []);
+      if (saved.length) apply(saved.reduce((a, b) => (b.at > a.at ? b : a)));
+      // 주소에 에이전트가 있으면(패널의 전체 분석 버튼, 새로고침) 보고 있는 그 에이전트는 새로 받는다
+      sync.start(decodeURIComponent(location.hash.slice(1)));
     })();
-    function connect(tab, reloaded) {
-      say("전적 페이지에서 에이전트 목록을 기다리는 중입니다.");
+    function connect(tab, have, reloaded) {
+      say("전적 페이지에서 에이전트 목록을 기다리는 중입니다.", true);
       let done = false, heard = false;
       const port = chrome.tabs.connect(tab.id, { name: "zzzReport" });
       port.onMessage.addListener((m) => {
+        if (done) return;
         heard = true;
-        if (m.progress) say(`전적 페이지에서 에이전트 정보를 불러오는 중입니다. (${m.progress.done}/${m.progress.total})`);
+        if (m.progress) say(`에이전트 정보를 불러오는 중입니다. (${m.progress.done}/${m.progress.total})`, true);
         if (m.error) { done = true; say(esc(m.error)); port.disconnect(); }
-        if (m.all) {
-          done = true;
-          port.disconnect();
-          if (!m.all.length) return say("에이전트 정보를 하나도 받지 못했습니다." + retry);
-          roster = m.all;
-          roster.forEach(rememberIcons);
-          status.remove();
-          if (m.failed) console.warn(`[ZZZ 디스크 페어리] 에이전트 ${m.failed}명의 정보를 받지 못했습니다.`);
-          route();
-        }
+        if (m.all) { done = true; port.disconnect(); receive(m); }
       });
+      port.postMessage({ have });
       port.onDisconnect.addListener(async () => {
         if (done) return;
         if (heard || reloaded) return say("전적 페이지와 연결이 끊겼습니다." + retry);
-        say("전적 페이지를 새로고침하는 중입니다.");
-        const wait = loaded(tab.id, true);
-        await chrome.tabs.reload(tab.id);
-        await wait;
-        connect(tab, true);
+        say("전적 페이지를 새로고침하는 중입니다.", true);
+        try {
+          const wait = loaded(tab.id, true);
+          await chrome.tabs.reload(tab.id);
+          await wait;
+          connect(tab, have, true);
+        } catch (e) { say("전적 페이지에 연결하지 못했습니다." + retry); }
       });
     }
     return;
   }
 
-  // 리포트 탭이 연결하면 inject.js에 전체 수집을 시키고, 진행 상황과 결과를 그대로 넘긴다
+  // 리포트 탭이 요청하면 inject.js에 수집을 시키고, 진행 상황과 결과를 그대로 넘긴다
   chrome.runtime.onConnect.addListener((port) => {
     if (port.name !== "zzzReport") return;
     const relay = (ev) => {
@@ -826,7 +903,7 @@
     };
     window.addEventListener("message", relay);
     port.onDisconnect.addListener(() => window.removeEventListener("message", relay));
-    window.postMessage({ __zzzDiscAdvisor: true, cmd: "all" }, "*");
+    port.onMessage.addListener((m) => window.postMessage({ __zzzDiscAdvisor: true, cmd: "all", have: m.have }, "*"));
   });
 
   // 페이지는 한 번 불러온 에이전트를 다시 요청하지 않는다 (A → B → A를 누르면 응답이 안 옴).
