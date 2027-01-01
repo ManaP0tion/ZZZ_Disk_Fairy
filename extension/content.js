@@ -169,9 +169,17 @@
   .brand { display: flex; align-items: center; gap: 10px; margin: 4px 4px 16px; }
   .brand img { width: 32px; height: 32px; flex: none; border-radius: 8px; }
   .brand b { font: 600 21px/1.19 var(--display); letter-spacing: 0.231px; color: var(--ink); }
-  .sync { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 4px 12px; }
-  .sync .fine:first-child { flex-basis: 100%; }
-  .smsg { flex-basis: 100%; }
+  /* 갱신 상태: Parchment 판 위에 갱신 시각 → 새로고침 버튼 두 개 → UID와 삭제 */
+  .sync { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px 8px; margin: 0 4px 16px; padding: 14px; border-radius: 18px; background: var(--surface); }
+  .sync > p, .sync .sfoot { grid-column: 1 / -1; }
+  .sync .when { margin: 0; font: 400 14px/1.43 var(--text); letter-spacing: -0.224px; color: var(--ink-80); }
+  .sync .when b { font-weight: 600; color: var(--ink); }
+  .sync .hbtn { border: 0; cursor: pointer; padding: 10px 12px; font-size: 14px; }
+  .sync .hbtn.main { background: var(--ink); color: var(--on-ink); }
+  .sync .hbtn:disabled { opacity: 0.45; cursor: default; transform: none; }
+  .sync .sfoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+  .sync .sfoot .flink { color: var(--ink-60); text-decoration: underline; text-underline-offset: 2px; }
+  .sync .smsg { font-size: 13px; color: var(--ink); }
   .smsg:empty { display: none; }
   .smsg a { color: var(--primary); }
   .flink:disabled { opacity: 0.45; cursor: default; }
@@ -625,10 +633,11 @@
   function syncHtml() {
     const a = lastAvatar, off = sync.busy ? " disabled" : "";
     const at = a.fetchedAt && new Date(a.fetchedAt).toLocaleString("ko-KR", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-    return `<p class="fine">${at ? `${esc(a.name_mi18n)} 갱신 ${esc(at)} · ` : ""}UID ${esc(sync.uid.split(":").pop())}</p>` +
-      (a.unowned ? "" : `<button class="flink" id="sone"${off}>이 에이전트 새로고침</button>`) +
-      `<button class="flink" id="sall"${off}>전체 새로고침</button><button class="flink" id="sclear"${off} title="이 브라우저에 저장한 모든 계정의 분석 데이터를 삭제합니다">저장 데이터 삭제</button>` +
-      `<p class="fine smsg" role="status">${sync.msg}</p>`;
+    return (at ? `<p class="when"><b>${esc(a.name_mi18n)}</b> 갱신: ${esc(at)}</p>` : "") +
+      `<p class="fine smsg" role="status">${sync.msg}</p>` +
+      (a.unowned ? "" : `<button class="hbtn" id="sone"${off}>이 에이전트 새로고침</button>`) +
+      `<button class="hbtn main" id="sall"${off}>전체 새로고침</button>` +
+      `<div class="sfoot"><span class="fine">UID ${esc(sync.uid.split(":").pop())}</span><button class="flink" id="sclear"${off} title="이 브라우저에 저장한 모든 계정의 분석 데이터를 삭제합니다">저장 데이터 삭제</button></div>`;
   }
   function bindSync() {
     const one = shadow.getElementById("sone");
@@ -780,7 +789,7 @@
   }
 
   if (REPORT) {
-    // 리포트 탭: 저장해 둔 결과를 먼저 보여 주고, 전적 탭에 연결해서 없는 에이전트만 받아 온다. #id로 에이전트별 화면을 나눈다
+    // 리포트 탭: 오늘 받은 결과가 있으면 그대로 보여 주고, 날짜가 바뀌었으면 전적 탭에 연결해서 새로 받아 온다. #id로 에이전트별 화면을 나눈다
     const status = document.getElementById("status");
     // 보여 줄 에이전트가 있으면 목록 위의 갱신 줄에, 없으면 화면 가운데에 알린다
     const say = (html, busy = false) => {
@@ -827,11 +836,13 @@
         shadow.querySelector(".scroll").scrollTop = top;
       }
     };
+    // 이 브라우저의 날짜 기준으로 오늘 받은 에이전트만 저장된 정보를 그대로 쓴다
+    const isToday = (a) => new Date(a.fetchedAt || 0).toDateString() === new Date().toDateString();
     async function receive(m) {
       const old = await store("readonly", (s) => s.get(m.uid)).catch(() => null);
       const at = Date.now(), prev = new Map(((old && old.all) || []).map((a) => [a.id, a]));
       const fresh = new Map(m.all.map((a) => [a.id, { ...a, fetchedAt: at }]));
-      const saved = { uid: m.uid, at, all: m.ids.map((id) => fresh.get(id) || prev.get(id)).filter(Boolean) };
+      const saved = { uid: m.uid, at, failed: m.failed, all: m.ids.map((id) => fresh.get(id) || prev.get(id)).filter(Boolean) };
       if (!saved.all.length) return say("에이전트 정보를 하나도 받지 못했습니다." + retry);
       const reused = m.failed.filter((id) => prev.has(id)).length;
       sync.busy = false;
@@ -842,14 +853,14 @@
     sync.clear = () => store("readwrite", (s) => s.clear()).then(() => say("저장된 데이터를 삭제했습니다."), () => say("저장된 데이터를 삭제하지 못했습니다."));
     // 팝업이 넘긴 전적 탭(?tab=)을 쓰고, 없으면 찾는다. 그래도 없으면 뒤에서 열고,
     // content script가 없는 탭(확장 설치·업데이트 전에 연 탭)이면 한 번 새로고침한다
-    // target: 새로 받을 에이전트 id, null이면 전체. 저장된 적 없는 에이전트는 항상 받는다
+    // target: 새로 받을 에이전트 id, null이면 전체, 없으면 오늘 받지 않은 에이전트만. 오늘 받지 않은 에이전트는 항상 받는다
     sync.start = async (target) => {
       if (sync.busy) return;
       say("전적 페이지에 연결하는 중입니다.", true);
       try {
         const have = {};
         if (target !== null) for (const r of await store("readonly", (s) => s.getAll()).catch(() => []))
-          have[r.uid] = r.all.map((a) => a.id).filter((id) => String(id) !== String(target));
+          have[r.uid] = r.all.filter((a) => isToday(a) && String(a.id) !== String(target)).map((a) => a.id);
         const given = Number(new URLSearchParams(location.search).get("tab"));
         let tab = given ? await chrome.tabs.get(given).catch(() => null) : null;
         if (!tab) [tab] = await chrome.tabs.query({ url: RECORD + "*" });
@@ -861,12 +872,23 @@
         connect(tab, have, false);
       } catch (e) { say("전적 페이지에 연결하지 못했습니다." + retry); }
     };
-    (async () => {
-      const saved = await store("readonly", (s) => s.getAll()).catch(() => []);
-      if (saved.length) apply(saved.reduce((a, b) => (b.at > a.at ? b : a)));
-      // 주소에 에이전트가 있으면(패널의 전체 분석 버튼, 새로고침) 보고 있는 그 에이전트는 새로 받는다
-      sync.start(decodeURIComponent(location.hash.slice(1)));
-    })();
+    // 오늘 이미 다 받았으면 요청하지 않는다. 주소의 에이전트가 저장된 목록에 없으면 새로 얻은 것이므로 받는다
+    let autoDay = null; // 실패해도 자동 요청은 하루에 한 번만 한다
+    const auto = async () => {
+      const today = new Date().toDateString();
+      if (sync.busy || autoDay === today) return;
+      autoDay = today;
+      const all = await store("readonly", (s) => s.getAll()).catch(() => []);
+      const saved = all.length ? all.reduce((a, b) => (b.at > a.at ? b : a)) : null;
+      if (saved && !roster.length) apply(saved);
+      const id = decodeURIComponent(location.hash.slice(1));
+      const known = !id || list().some((a) => String(a.id) === id);
+      if (saved && known && saved.all.every(isToday) && !(saved.failed || []).length) return;
+      sync.start();
+    };
+    auto();
+    // 탭을 열어 둔 채 날짜가 바뀌면 다시 볼 때 새로 받는다
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) auto(); });
     function connect(tab, have, reloaded) {
       say("전적 페이지에서 에이전트 목록을 기다리는 중입니다.", true);
       let done = false, heard = false;
